@@ -1,0 +1,22 @@
+# Biến môi trường
+.env
+.env.local
+.env.*.local
+
+# Python & môi trường ảo
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node.js & Frontend build
+node_modules/
+dist/
+*.local
+
+# IDE & Hệ điều hành
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
