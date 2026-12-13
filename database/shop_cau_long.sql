@@ -216,3 +216,8 @@ GROUP BY v.id, p.id, p.ten, v.ten_bien_the, p.danh_muc_id, p.thuong_hieu_id, v.g
 -- SELECT * FROM v_gia_san_pham
 -- WHERE dang_giam_gia AND ton_kho > 0 AND gia_ban BETWEEN 500000 AND 2000000
 -- ORDER BY gia_ban;
+
+USE shop_cau_long;
+
+ALTER TABLE san_pham
+  ADD COLUMN trinh_do ENUM('moi_choi','trung_binh','nang_cao') AFTER mo_ta;

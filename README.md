@@ -282,3 +282,48 @@ npm run dev
 | **Tuần 1: Nền tảng, API Contract & Core CRUD** | `11/12/2026` – `17/12/2026` | - **48h đầu (11–12/12):** Khởi tạo 3 module, chốt cứng **Laravel Migrations + Seeder mẫu** và tài liệu **API Contract (Postman/OpenAPI)** để cả 5 thành viên làm song song không chờ nhau.<br>- Hoàn thành đăng ký/đăng nhập (`User/Pass` + ưu tiên **Google OAuth** trước, **Facebook OAuth** chạy Dev/Tester Mode) và gửi mail **Mailtrap**.<br>- Hoàn thành API & giao diện Admin/Customer cho Danh mục, Sản phẩm, Biến thể. |
 | **Tuần 2: Đơn hàng, Stripe & AI Chatbot** | `18/12/2026` – `24/12/2026` | - Hoàn thiện Giỏ hàng, áp mã Voucher, tạo Đơn hàng (**COD** & **Stripe Checkout + Webhook** kèm cơ chế giữ/hoàn kho sau 30 phút) và mail xác nhận đơn.<br>- Hoàn thiện **FastAPI Chatbot** (user `chatbot_ro`, Rate Limit, giữ ngữ cảnh hội thoại) truy vấn đúng sản phẩm giảm giá và tầm giá trên dữ liệu thật.<br>- Tích hợp khung chat AI lên giao diện ReactJS. |
 | **Tuần 3: Quản trị, Kiểm thử & Hoàn thiện** | `25/12/2026` – `01/01/2027` | - Hoàn thiện Admin Dashboard thống kê, quản lý đơn hàng/thanh toán và khóa tài khoản vi phạm.<br>- Kiểm thử toàn bộ luồng nghiệp vụ & bảo mật (OAuth exchange, Mailtrap, Stripe test card & expired session, spam/hỏi khó trên Chatbot).<br>- Tối ưu UI/UX, nạp bộ dữ liệu sản phẩm cầu lông thực tế, đóng gói báo cáo và chuẩn bị demo. |
+
+
+---
+
+## 10. Hướng Dẫn Chạy Khung Dự Án Hiện Tại (FastAPI + React + MySQL trên Windows)
+
+> **Lưu ý:** Phần bổ sung này mô tả đúng khung dự án thực tế vừa khởi tạo trong `backend/` (FastAPI), `frontend/` (React + Vite) và `database/shop_cau_long.sql` (16 bảng + 1 view `v_gia_san_pham`).
+
+### 10.1. Import cơ sở dữ liệu MySQL (`database/shop_cau_long.sql`)
+- **Cách 1 (MySQL Workbench):** Mở MySQL Workbench → kết nối vào MySQL 8 → chọn `File -> Open SQL Script...` → chọn `database/shop_cau_long.sql` → bấm chạy (`Execute`).
+- **Cách 2 (Windows PowerShell / CMD):** Nếu `mysql.exe` đã có trong `PATH` (hoặc dùng đường dẫn đầy đủ như `"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"`):
+  ```powershell
+  mysql -u root -p < database/shop_cau_long.sql
+  ```
+
+### 10.2. Cài đặt và chạy Backend (`backend/` — cổng `8000`)
+Mở PowerShell tại thư mục gốc `CONG_NGHE_MOI`:
+```powershell
+cd backend
+python -m venv .venv
+# Nếu PowerShell chặn chạy script kích hoạt:
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+Chỉnh `DATABASE_URL` trong `backend/.env` khớp với tài khoản MySQL máy bạn (các khóa Google, Facebook, Mailtrap, Stripe có thể để mẫu, server vẫn khởi động bình thường). Sau đó chạy:
+```powershell
+uvicorn app.main:app --reload --port 8000
+```
+Kiểm tra nhanh:
+- Swagger UI: `http://localhost:8000/docs`
+- Health server: `http://localhost:8000/api/v1/health`
+- Health MySQL: `http://localhost:8000/api/v1/health/db`
+- Chạy test tự động: `pytest`
+
+### 10.3. Cài đặt và chạy Frontend (`frontend/` — cổng `5173`)
+Mở một cửa sổ PowerShell mới tại thư mục gốc `CONG_NGHE_MOI`:
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+Truy cập giao diện tại: `http://localhost:5173` (build sản phẩm bằng `npm run build`).
