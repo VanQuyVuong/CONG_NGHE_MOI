@@ -65,6 +65,7 @@ CREATE TABLE san_pham (
   ten        VARCHAR(200) NOT NULL,
   slug        VARCHAR(220) NOT NULL UNIQUE,
   mo_ta TEXT,
+  trinh_do    ENUM('moi_choi','trung_binh','nang_cao'), -- chatbot tư vấn theo trình độ
   dang_hoat_dong   BOOLEAN NOT NULL DEFAULT TRUE,  -- ẩn thay vì xóa
   created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -134,7 +135,8 @@ CREATE TABLE gio_hang (
 CREATE TABLE don_hang (
   id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_don_hang       VARCHAR(30) NOT NULL UNIQUE,
-  nguoi_dung_id          BIGINT UNSIGNED NOT NULL,
+  nguoi_dung_id          BIGINT UNSIGNED NOT NULL,  -- đơn tại quầy: admin tạo đơn
+  kenh_ban         ENUM('online','tai_quay') NOT NULL DEFAULT 'online',
   ten_nguoi_nhan    VARCHAR(100) NOT NULL,   -- sao chép từ địa chỉ lúc đặt
   sdt_nguoi_nhan   VARCHAR(20)  NOT NULL,
   dia_chi_giao_hang VARCHAR(500) NOT NULL,
@@ -165,7 +167,7 @@ CREATE TABLE chi_tiet_don_hang (
 CREATE TABLE thanh_toan (
   id                       BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   don_hang_id                 BIGINT UNSIGNED NOT NULL,
-  phuong_thuc                   ENUM('stripe','cod') NOT NULL DEFAULT 'stripe',
+  phuong_thuc                   ENUM('stripe','cod','tien_mat') NOT NULL DEFAULT 'stripe',
   stripe_session_id        VARCHAR(255) UNIQUE,
   stripe_payment_intent_id VARCHAR(255) UNIQUE,
   so_tien                   DECIMAL(12,0) NOT NULL,
@@ -216,8 +218,3 @@ GROUP BY v.id, p.id, p.ten, v.ten_bien_the, p.danh_muc_id, p.thuong_hieu_id, v.g
 -- SELECT * FROM v_gia_san_pham
 -- WHERE dang_giam_gia AND ton_kho > 0 AND gia_ban BETWEEN 500000 AND 2000000
 -- ORDER BY gia_ban;
-
-USE shop_cau_long;
-
-ALTER TABLE san_pham
-  ADD COLUMN trinh_do ENUM('moi_choi','trung_binh','nang_cao') AFTER mo_ta;
